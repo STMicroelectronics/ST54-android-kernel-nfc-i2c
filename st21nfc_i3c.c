@@ -43,6 +43,16 @@
 #include <linux/of_irq.h>
 #include <linux/of_platform.h>
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
+#define ST21NFC_I3C_XFER_TYPE struct i3c_xfer
+#define ST21NFC_I3C_DO_PRIV_XFERS(dev, xfers, nxfers) \
+	i3c_device_do_xfers(dev, xfers, nxfers, I3C_SDR)
+#else
+#define ST21NFC_I3C_XFER_TYPE struct i3c_priv_xfer
+#define ST21NFC_I3C_DO_PRIV_XFERS(dev, xfers, nxfers) \
+	i3c_device_do_priv_xfers(dev, xfers, nxfers)
+#endif
+
 
 #define MAX_BUFFER_SIZE 260
 #define ST21NFC_POWER_STATE_MAX 3
@@ -186,7 +196,7 @@ static int st21nfc_ctrl_daa_nfcc(struct st21nfc_device *dev);
 */
 static int st21nfc_master_recv(struct st21nfc_device *dev, char *buf, int count)
 {
-	struct i3c_priv_xfer xfer;
+	ST21NFC_I3C_XFER_TYPE xfer;
 	int ret = 0;
 	if (enable_debug_log)
 		pr_info("%s: start: read data, count:%d\n", __func__, count);
@@ -196,7 +206,7 @@ static int st21nfc_master_recv(struct st21nfc_device *dev, char *buf, int count)
 	xfer.rnw = 1; // Set to 1 for read operation
 
 	// Perform the private transfer
-	ret = i3c_device_do_priv_xfers(dev->i3c_dev, &xfer, 1);
+	ret = ST21NFC_I3C_DO_PRIV_XFERS(dev->i3c_dev, &xfer, 1);
 	if (ret != 0) {
 		pr_err("Failed to read data from I3C device: %d\n", ret);
 		return ret;
@@ -214,7 +224,7 @@ static int st21nfc_master_recv(struct st21nfc_device *dev, char *buf, int count)
 static int st21nfc_master_send(struct st21nfc_device *dev, const char *buf,
 			       int count)
 {
-	struct i3c_priv_xfer xfers;
+	ST21NFC_I3C_XFER_TYPE xfers;
 	u8 *scratchbuf;
 	int ret = 0;
 	if (enable_debug_log)
@@ -229,11 +239,11 @@ static int st21nfc_master_send(struct st21nfc_device *dev, const char *buf,
 	xfers.len = count;
 	xfers.rnw = 0; // Write operation
 
-	ret = i3c_device_do_priv_xfers(dev->i3c_dev, &xfers, 1);
+	ret = ST21NFC_I3C_DO_PRIV_XFERS(dev->i3c_dev, &xfers, 1);
 	if (ret != 0) {
 		pr_err("Failed to Write data to I3C device try again: %d\n",
 		       ret);
-		ret = i3c_device_do_priv_xfers(dev->i3c_dev, &xfers, 1);
+		ret = ST21NFC_I3C_DO_PRIV_XFERS(dev->i3c_dev, &xfers, 1);
 		if (ret != 0) {
 			pr_err("Failed to Write data to I3C device retry failure: %d\n",
 			       ret);
