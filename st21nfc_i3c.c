@@ -43,7 +43,7 @@
 #include <linux/of_irq.h>
 #include <linux/of_platform.h>
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 19, 0))
 #define ST21NFC_I3C_XFER_TYPE struct i3c_xfer
 #define ST21NFC_I3C_DO_PRIV_XFERS(dev, xfers, nxfers) \
 	i3c_device_do_xfers(dev, xfers, nxfers, I3C_SDR)
@@ -1334,7 +1334,7 @@ static void st21nfc_ctrl_put_i3c_ctrl_dev(void *dev)
 /* Redo the I3C dynamic address assignment after the NFCC has been reset */
 static int st21nfc_ctrl_daa_nfcc(struct st21nfc_device *dev)
 {
-	int ret; 
+	int ret;
 
 // #define ST21NFC_I3C_SETDASA
 #ifdef ST21NFC_I3C_SETDASA
@@ -1438,7 +1438,7 @@ static int st21nfc_ctrl_probe(struct platform_device *pdev)
 		pr_info("%s: NFCC reset Done\n", __func__);
 		usleep_range(10000, 11000);
 #ifdef ST54M_I3C_HOTJOIN_DISABLED
-		/* Trigger I3C DAA from controller */ 
+		/* Trigger I3C DAA from controller */
 		/* Get I3C bus device node */
 		ctrl->i3c_bus_np = of_parse_phandle(dev->of_node, "i3c-bus", 0);
 		if (!ctrl->i3c_bus_np)
@@ -1473,7 +1473,7 @@ static int st21nfc_ctrl_probe(struct platform_device *pdev)
 			dev_info(dev, "I3C DAA on %pOF, ret %d\n", ctrl->i3c_bus_np, ret);
 		} else {
 			dev_warn(dev, "no I3C bus reference found, I3C DAA disabled\n");
-		}		
+		}
 #endif // ST54M_I3C_HOTJOIN_DISABLED
 
 	return 0;
